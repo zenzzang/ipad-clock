@@ -17,112 +17,166 @@
     font-family: -apple-system, Helvetica Neue, Arial, sans-serif;
     overflow: hidden;
   }
-  .wrap {
+  .stage {
     display: table;
     width: 100%;
     height: 100%;
     table-layout: fixed;
-    text-align: center;
+    padding: 18px 22px;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
   }
-  .cell {
+  .row {
+    display: table-row;
+  }
+  .clock-cell {
     display: table-cell;
     vertical-align: middle;
-    padding: 16px 20px;
   }
-  .clock-row {
+  .cards {
     display: table;
     width: 100%;
     table-layout: fixed;
-    border-spacing: 18px 0;
-    margin: 0 -18px;
+    border-spacing: 22px 0;
+    margin: 0 -22px;
   }
   .card {
     position: relative;
     display: table-cell;
-    height: 68vh;
-    background-color: #18181a;
+    height: 460px;
+    background-color: #161618;
     border-radius: 26px;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
     overflow: hidden;
     vertical-align: middle;
+    text-align: center;
+    -webkit-box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
+    -webkit-transition: -webkit-transform 0.16s ease-out;
+    transition: transform 0.16s ease-out;
   }
-  .card-num {
-    display: block;
-    font-size: 36vw;
-    line-height: 1;
-    font-weight: 700;
-    color: #f5f5f5;
-    letter-spacing: -6px;
+  .card.flipping {
+    -webkit-transform: scaleY(0.86);
+    transform: scaleY(0.86);
   }
-  .card-line {
+  /* 상·하단 톤 차이로 플립 판 느낌 */
+  .card-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background-color: #202024;
+    border-bottom: 3px solid #050505;
+  }
+  .card-bottom {
     position: absolute;
     top: 50%;
     left: 0;
-    width: 100%;
-    height: 5px;
-    margin-top: -2.5px;
-    background-color: #050505;
+    right: 0;
+    bottom: 0;
+    background-color: #141416;
+    border-top: 2px solid rgba(255, 255, 255, 0.06);
+  }
+  .card-num {
+    position: relative;
+    z-index: 2;
+    display: inline-block;
+    font-size: 270px;
+    line-height: 460px;
+    font-weight: 700;
+    color: #f4f4f6;
+    letter-spacing: -8px;
   }
   .ampm {
     position: absolute;
-    top: 22px;
-    left: 26px;
+    top: 18px;
+    left: 24px;
+    z-index: 3;
+    font-size: 22px;
+    font-weight: 700;
+    color: #9a9aa0;
+  }
+  .sec-badge {
+    position: absolute;
+    bottom: 16px;
+    right: 22px;
+    z-index: 3;
     font-size: 26px;
     font-weight: 700;
     color: #8e8e93;
   }
-  .sec-badge {
-    position: absolute;
-    bottom: 20px;
-    right: 26px;
-    font-size: 30px;
-    font-weight: 700;
-    color: #8e8e93;
+  .footer-cell {
+    display: table-row;
+    height: 44px;
   }
   #date {
-    margin-top: 22px;
-    font-size: 32px;
+    text-align: center;
+    font-size: 28px;
     color: #8e8e93;
     letter-spacing: 1px;
+    padding-top: 8px;
   }
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="cell">
-      <div class="clock-row">
-        <div class="card">
-          <span class="ampm" id="ampm">AM</span>
-          <span class="card-num" id="hour">00</span>
-          <div class="card-line"></div>
-        </div>
-        <div class="card">
-          <span class="card-num" id="min">00</span>
-          <div class="card-line"></div>
-          <span class="sec-badge" id="sec">00</span>
+  <div class="stage">
+    <div class="row">
+      <div class="clock-cell">
+        <div class="cards">
+          <div class="card" id="hour-card">
+            <div class="card-top"></div>
+            <div class="card-bottom"></div>
+            <span class="ampm" id="ampm">AM</span>
+            <span class="card-num" id="hour">00</span>
+          </div>
+          <div class="card" id="min-card">
+            <div class="card-top"></div>
+            <div class="card-bottom"></div>
+            <span class="card-num" id="min">00</span>
+            <span class="sec-badge" id="sec">00</span>
+          </div>
         </div>
       </div>
+    </div>
+    <div class="footer-cell">
       <div id="date">2026.12.30 (수)</div>
     </div>
   </div>
 <script>
+  var prevHour = '';
+  var prevMin = '';
+
   function pad(n) {
     return n < 10 ? '0' + n : '' + n;
+  }
+  function triggerFlip(cardId) {
+    var el = document.getElementById(cardId);
+    if (!el) return;
+    el.className = 'card flipping';
+    setTimeout(function () {
+      el.className = 'card';
+    }, 180);
   }
   function updateClock() {
     var now = new Date();
     var days = ['일', '월', '화', '수', '목', '금', '토'];
-    var h = now.getHours();
+    var hRaw = now.getHours();
+    var h = pad(hRaw);
     var m = pad(now.getMinutes());
     var s = pad(now.getSeconds());
-    var ampm = h >= 12 ? 'PM' : 'AM';
+    var ampm = hRaw >= 12 ? 'PM' : 'AM';
     var y = now.getFullYear();
     var mo = pad(now.getMonth() + 1);
     var d = pad(now.getDate());
     var w = days[now.getDay()];
 
+    if (prevHour !== '' && prevHour !== h) triggerFlip('hour-card');
+    if (prevMin !== '' && prevMin !== m) triggerFlip('min-card');
+    prevHour = h;
+    prevMin = m;
+
     document.getElementById('ampm').innerHTML = ampm;
-    document.getElementById('hour').innerHTML = pad(h);
+    document.getElementById('hour').innerHTML = h;
     document.getElementById('min').innerHTML = m;
     document.getElementById('sec').innerHTML = s;
     document.getElementById('date').innerHTML = y + '.' + mo + '.' + d + ' (' + w + ')';
