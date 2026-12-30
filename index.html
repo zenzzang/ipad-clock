@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<title>Clock</title>
+<title>Flip Clock</title>
 <style>
   html, body {
     margin: 0;
     padding: 0;
     width: 100%;
     height: 100%;
-    background-color: #000000;
-    color: #f0f0f0;
+    background-color: #0b0b0b;
+    color: #e6e6e6;
     font-family: -apple-system, Helvetica Neue, Arial, sans-serif;
     overflow: hidden;
   }
@@ -27,23 +27,90 @@
     display: table-cell;
     vertical-align: middle;
   }
-  #time {
-    font-size: 22vw;
+  .clock-row {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .card {
+    position: relative;
+    display: inline-block;
+    width: 34vw;
+    height: 36vw;
+    max-width: 360px;
+    max-height: 380px;
+    background-color: #1c1c1e;
+    border-radius: 18px;
+    margin: 0 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+    overflow: hidden;
+    vertical-align: middle;
+  }
+  .card-num {
+    display: block;
+    line-height: 36vw;
+    max-height: 380px;
+    font-size: 24vw;
     font-weight: 700;
-    letter-spacing: -2px;
-    line-height: 1;
+    color: #f0f0f0;
+    letter-spacing: -4px;
+  }
+  /* 플립 시계 중앙 절취선 */
+  .card-line {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    margin-top: -2px;
+    background-color: #0b0b0b;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .ampm {
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    font-size: 2.2vw;
+    font-weight: 600;
+    color: #777777;
+    letter-spacing: 1px;
+  }
+  .sec-badge {
+    position: absolute;
+    bottom: 14px;
+    right: 20px;
+    font-size: 2.5vw;
+    font-weight: 600;
+    color: #666666;
   }
   #date {
-    margin-top: 20px;
-    font-size: 4vw;
-    color: #888888;
+    margin-top: 28px;
+    font-size: 3vw;
+    color: #6e6e73;
+    letter-spacing: 1px;
+  }
+  @media (min-width: 1060px) {
+    .card-num {
+      line-height: 380px;
+      font-size: 250px;
+    }
   }
 </style>
 </head>
 <body>
   <div class="wrap">
     <div class="cell">
-      <div id="time">00:00</div>
+      <div class="clock-row">
+        <div class="card">
+          <span class="ampm" id="ampm">AM</span>
+          <span class="card-num" id="hour">00</span>
+          <div class="card-line"></div>
+        </div>
+        <div class="card">
+          <span class="card-num" id="min">00</span>
+          <span class="card-line"></div>
+          <span class="sec-badge" id="sec">00</span>
+        </div>
+      </div>
       <div id="date">2026.01.01 (목)</div>
     </div>
   </div>
@@ -54,14 +121,23 @@
   function updateClock() {
     var now = new Date();
     var days = ['일', '월', '화', '수', '목', '금', '토'];
-    var h = pad(now.getHours());
+    var h = now.getHours();
     var m = pad(now.getMinutes());
+    var s = pad(now.getSeconds());
+    var ampm = h >= 12 ? 'PM' : 'AM';
+
+    // 12시간제를 원하면 아래 줄의 주석(//)을 해제하세요
+    // h = h % 12; if (h === 0) h = 12;
+
     var y = now.getFullYear();
     var mo = pad(now.getMonth() + 1);
     var d = pad(now.getDate());
     var w = days[now.getDay()];
 
-    document.getElementById('time').innerHTML = h + ':' + m;
+    document.getElementById('ampm').innerHTML = ampm;
+    document.getElementById('hour').innerHTML = pad(h);
+    document.getElementById('min').innerHTML = m;
+    document.getElementById('sec').innerHTML = s;
     document.getElementById('date').innerHTML = y + '.' + mo + '.' + d + ' (' + w + ')';
   }
   updateClock();
